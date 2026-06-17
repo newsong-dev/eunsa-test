@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#3f6df6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="은사 테스트" />
+  <title>은사 테스트 앱</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #192133;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --brand: #3f6df6;
+      --brand2: #2549b8;
+      --soft: #eef3ff;
+      --danger: #b42318;
+      --ok: #067647;
+      --shadow: 0 14px 40px rgba(25,33,51,.10);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e8efff, transparent 34rem), var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    button { -webkit-tap-highlight-color: transparent; }
+    button, input { font: inherit; }
+    .app { width: min(1100px, 100%); margin: 0 auto; padding: 18px; }
+    header {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+      padding: 18px 4px 12px;
+    }
+    .title h1 { margin: 0; font-size: clamp(28px, 5vw, 46px); letter-spacing: -.04em; }
+    .title p { margin: 6px 0 0; color: var(--muted); }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(25,33,51,.04);
+      color: var(--muted); font-size: 14px; white-space: nowrap;
+    }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
+    .card { background: rgba(255,255,255,.94); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .main-card { padding: clamp(18px, 4vw, 34px); }
+    .progress-wrap { display: grid; gap: 8px; margin-bottom: 22px; }
+    .progress-row { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 14px; gap: 12px; }
+    .progress { height: 12px; background: #edf1f7; border-radius: 999px; overflow: hidden; }
+    .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--brand), #88a5ff); transition: width .25s ease; }
+    .q-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .q-num { font-weight: 800; color: var(--brand2); background: var(--soft); padding: 6px 12px; border-radius: 999px; }
+    .q-text { font-size: clamp(22px, 4.5vw, 34px); font-weight: 750; letter-spacing: -.035em; margin: 18px 0 22px; word-break: keep-all; }
+    .answers { display: grid; gap: 12px; }
+    .answer {
+      width: 100%; border: 1.5px solid var(--line); background: var(--card); border-radius: 18px;
+      padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 14px; cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+      text-align: left;
+    }
+    @media (hover: hover) {
+      .answer:hover { transform: translateY(-1px); border-color: #b9c8ff; }
+    }
+    .answer.selected { background: var(--soft); border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+    .answer strong { font-size: 18px; }
+    .answer span { color: var(--muted); font-weight: 700; }
+    .nav { display: flex; gap: 10px; margin-top: 22px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 14px; padding: 12px 15px;
+      cursor: pointer; font-weight: 700; box-shadow: 0 1px 6px rgba(25,33,51,.04);
+    }
+    .btn.primary { background: var(--brand); color: white; border-color: var(--brand); }
+    .btn.danger { color: var(--danger); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .side { display: grid; gap: 14px; position: sticky; top: 12px; }
+    .side .card { padding: 18px; box-shadow: 0 8px 22px rgba(25,33,51,.07); }
+    .side h2 { margin: 0 0 10px; font-size: 18px; }
+    .mini { color: var(--muted); font-size: 14px; margin: 0; }
+    .chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 12px; }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 0; cursor: pointer; font-size: 13px; font-weight: 700; }
+    .chip.done { background: #ecfdf3; border-color: #abefc6; color: var(--ok); }
+    .chip.current { outline: 2px solid var(--brand); }
+    .result-card { display: none; margin-top: 18px; padding: clamp(18px, 4vw, 28px); }
+    .result-card.visible { display: block; }
+    .top-list { display: grid; gap: 12px; margin: 16px 0 20px; }
+    .top-item { border: 1px solid var(--line); background: #fff; border-radius: 18px; padding: 16px; }
+    .top-title { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 850; font-size: 20px; }
+    .top-item p { margin: 8px 0 0; color: var(--muted); }
+    .bars { display: grid; gap: 9px; }
+    .bar-row { display: grid; grid-template-columns: 128px 1fr 42px; gap: 10px; align-items: center; font-size: 14px; }
+    .bar-name { font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { height: 12px; background: #edf1f7; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--brand), #88a5ff); }
+    .bar-score { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .notice { background: #fffbeb; border: 1px solid #fedf89; color: #7a4c00; padding: 12px 14px; border-radius: 14px; margin: 14px 0; }
+    details { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; background: #fff; }
+    details + details { margin-top: 10px; }
+    summary { cursor: pointer; font-weight: 800; }
+    .table { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 620px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; }
+    .footer { color: var(--muted); font-size: 13px; margin: 20px 4px; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { position: static; }
+      header { flex-direction: column; }
+      .bar-row { grid-template-columns: 112px 1fr 38px; }
+    }
+    @media print {
+      body { background: #fff; }
+      header, .layout, .footer, .no-print { display: none !important; }
+      .result-card { display: block !important; box-shadow: none; border: none; padding: 0; }
+      .app { padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title">
+        <h1>은사 테스트</h1>
+        <p>100문항을 누르기만 하면 자동으로 합산하고 가장 높은 은사를 보여줍니다.</p>
+      </div>
+      <div class="pill" id="saveState">자동 저장 준비됨</div>
+    </header>
+
+    <section class="layout no-print" aria-label="테스트 입력">
+      <main class="card main-card">
+        <div class="progress-wrap">
+          <div class="progress-row"><span id="progressText">0 / 100 완료</span><span id="remainText">100문항 남음</span></div>
+          <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+        </div>
+        <div class="q-head">
+          <span class="q-num" id="questionNumber">1번</span>
+          <span class="mini" id="scoreHint">3 매우 그렇다 · 0 전혀 아니다</span>
+        </div>
+        <div class="q-text" id="questionText"></div>
+        <div class="answers" id="answers"></div>
+        <div class="nav">
+          <button type="button" class="btn" id="prevBtn">이전</button>
+          <button type="button" class="btn" id="nextBtn">다음</button>
+          <button type="button" class="btn primary" id="firstEmptyBtn">안 푼 문항으로</button>
+          <button type="button" class="btn" id="showResultBtn">결과 보기</button>
+        </div>
+      </main>
+
+      <aside class="side">
+        <div class="card">
+          <h2>문항 바로가기</h2>
+          <p class="mini">초록색은 답한 문항입니다.</p>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="card">
+          <h2>사용 방법</h2>
+          <p class="mini">각 질문에 대해 가장 가까운 답을 선택하세요. 답변은 이 브라우저에 자동 저장됩니다.</p>
+          <div class="nav" style="margin-top:12px">
+            <button type="button" class="btn" id="copyBtn">결과 복사</button>
+            <button type="button" class="btn" id="printBtn">인쇄/PDF</button>
+            <button type="button" class="btn danger" id="resetBtn">초기화</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="card result-card" id="resultCard" aria-live="polite">
+      <h2 style="margin-top:0">나의 은사 결과</h2>
+      <div id="resultNotice"></div>
+      <h3>상위 은사</h3>
+      <div class="top-list" id="topList"></div>
+      <h3>전체 점수</h3>
+      <div class="bars" id="bars"></div>
+      <details style="margin-top:18px">
+        <summary>채점 기준 보기</summary>
+        <div class="table"><table id="scoreTable"></table></div>
+      </details>
+      <details style="margin-top:10px">
+        <summary>은사 정의 보기</summary>
+        <div id="definitions" style="margin-top:12px"></div>
+      </details>
+      <div class="nav no-print" style="margin-top:18px">
+        <button type="button" class="btn" onclick="window.scrollTo({top:0, behavior:'smooth'})">맨 위로</button>
+        <button type="button" class="btn" id="copyBtn2">결과 복사</button>
+        <button type="button" class="btn" id="printBtn2">인쇄/PDF</button>
+      </div>
+    </section>
+
+    <p class="footer">※ 이 앱은 첨부된 ‘은사 테스트’ 문항과 합산표를 바탕으로 만든 개인/교회 교육용 도구입니다. 결과는 자기 이해와 상담을 돕는 참고 자료로 사용하세요.</p>
+  </div>
+
+  <script>
+    const DATA = {"questions": ["하나님께 받은 은혜의 말씀으로 타인을 위로하고 격려하고 나누길 좋아한다.", "영적 성장과 위로 혹은 회복을 위한 그룹과 관계를 가지고 섬기는 일을 좋아한다.", "성경의 진리를 타인에게 잘 설명해 주거나 가르쳐준다.", "성경말씀으로 여러 가지 상황에 맞도록 잘 적용하면서 신앙생활을 한다.", "사람들이 내가 성경의 핵심과 중요한 내용을 잘 파악해 주어 도움이 된다고 말한다.", "어렵고, 실망하고, 곤경에 빠져있는 사람들을 잘 위로해 준다.", "진리와 비진리를 잘 분별할 줄 안다.", "주님의 일을 위해 쓰임받기 위해서 돈 관리를 잘 하고 있다.", "주의 종들이 일을 잘 할 수 있도록 섬기고 돕는다.", "육체적, 정신적인 어려움을 가진 사람들과 함께 일하길 좋아한다.", "나는 외국인과 타 문화권에 잘 적응한다.", "타인이 예수님을 믿고 영접할 수 있도록 도와준다.", "나는 처음 만나는 사람과 격의없이 잘 지내며 대접하는 것을 좋아한다.", "그룹 안에서 비전과 방향을 결정하는데 중요한 역할을 한다.", "내가 말하면, 사람들은 주의 깊게 듣고 동의한다.", "그룹의 조직이나 계획이 부실할 때 그것을 바로 잡으려 한다.", "기도 응답 믿음의 능력과 기적들이 체험된다.", "예수님의 이름으로 병을 고치거나 내 병이 낫는다.", "방언을 한다.", "방언을 통역할 수 있다.", "가난한 이들을 위하여 나의 안락함을 포기할 때가 있다.", "나는 독신이며 독신 생활을 즐긴다.", "나는 매일 최소한 한 시간씩 기도한다.", "예수의 이름으로 사탄을 대적하면 악한 영들이 순종을 한다.", "교회에서 특별한 사역 담당하는 것을 좋아한다.", "하나님께서 미래에 될 일에 대하여 보여주신다.", "크리스천 그룹이나 교회에서 책임 맡는 것을 좋아한다.", "신약성경의 내용을 잘 이해하고 설명할 수 있다.", "복잡한 문제들을 잘 해결할 수 있다.", "타인들이 하나님께 가까이 가도록 도울 수 있는 말씀의 통찰력이 있다.", "사람들이 필요한 사역에 동참할 수 있도록 동기 부여를 할 수 있다.", "성도들과 함께 하고 계신 성령님을 볼 수 있다.", "십일조 외에 주님의 사역을 위하여 헌금을 드리고 있다.", "나는 교회사역을 효과적으로 하는데 도움이 된다는 말을 듣는다.", "물질적, 육체적 필요를 가지고 있는 사람을 돌봐준다.", "타 문화권에서 혹은 외국인 사역을 하기 위하여 언어를 배운다.", "믿지 않는 사람들에게 구원받고 변화된 간증을 즐겁게 이야기한다.", "교회나 사회에서 어떤 일의 책임 맡는 것을 좋아한다.", "하나님은 불가능한 일도 가능케 하실 수 있다고 믿는다.", "나는 신임이 두터워서 타인들이 내 지도력에 순응해 준다.", "효과적인 사역을 위한 아이디어, 인력, 자료, 시간을 즐겁게 운용한다.", "하나님은 이적이나 기사를 행하게 하시곤 했다.", "하나님의 치료를 믿기 때문에 병자를 위한 기도를 한다.", "배워보지 못한 언어로 사람들에게 하나님이 주신 메시지를 말해준다.", "방언을 통역하므로 그리스도의 몸인 교회를 영화롭게 하며 성도를 안내한다.", "단순하게 사는 것이 자신에게 흥미 있는 도전이 된다.", "결혼에 대하여 관심이 많지 않다.", "타인이 중보기도를 요청할 때 반드시 기도해준다.", "사단이 하는 큰 소리를 분명히 들을 수 있다.", "다양하고 특별한 기술은 없지만 교회가 필요로 하면 기꺼이 봉사한다.", "하나님께서 주신 말씀을 다른 사람들과 적절한 시기에 나눈다.", "크리스천 그룹에서 영적인 가이드나 방향제시를 해준다.", "성경 공부하는 일에 시간을 많이 사용하며 타인과 영적인 교제를 한다.", "어떤 사람이 어려움을 당했을 때 종종 성경적인 해결 방법을 제시해 준다.", "연구나 경험을 통해서 하나님이 사용하시는 주요 정책이나 기술을 인식할 수 있다.", "어려움이나 고통 가운데 있던 사람들이 찾아와서 도움과, 치료와 위로가 되었다고 한다.", "사단에게 고통을 당하고 있는 사람에게 확신을 가지고 담대하게 선포할 수 있다.", "사역을 위해 헌금을 해야 한다고 결심을 하면 그 필요한 돈이 생긴다.", "다른 사람들이 더 효과적인 사역을 감당하고 나는 사소한 일 하는 것을 즐긴다.", "병원이나 양로원 심방을 좋아하며 이런 사역은 잘 해야 한다고 생각된다.", "외국인들에게 관심이 많으며 그들과 교제를 잘한다.", "불신자들이 함께 어울리기를 좋아하며 그들에게 예수님을 분명하게 증거한다.", "사람들이 우리 집에 오면 편안하다고 말한다.", "사람들이 불가능하다고 생각하는 것도 이룰 수 있는 믿음을 가졌다고 한다.", "내가 목표를 세우면 다른 사람들은 즉시 동의한다.", "내가 목표를 수행하기 위해 효과적이고 효율적인 계획을 세울 수 있다.", "하나님은 규칙적으로 내 인생에서 불가능해 보이는 일을 행하셨다.", "사람들은 내 사역을 통해서 하나님이 자신들의 정서적 문제를 치유하였다고 말한다.", "나는 배워보지 못한 언어로 하나님께 기도할 수 있다.", "어떤 사람이 방언을 할 때 통역을 할 수 있게 해달라고 기도한다.", "나는 가난하지 않지만 가난한 이들을 위하여 그들의 자리에 앉을 수 있다.", "나는 독신이기 때문에 하나님을 위해서 더 많이 봉사할 수 있어서 좋다.", "중보기도 하는 시간을 좋아한다.", "사람들은 귀신들린 것 같다는 의심을 갖게 되면 나를 찾아온다.", "사람들은 내가 작은 일도 즐기면서 성실하게 한다고 말한다.", "나는 가끔 어떤 특별한 상황에 대하여 하나님께서 강하게 말씀하심을 느낀다.", "신자들에게 성경으로 가이드 해주고 함께 기도하므로 그들을 돕는다.", "타인에게 말씀을 가르치고 나눔으로 그들의 지식과 태도, 가치관과 행동에 변화가 있다.", "성경 말씀을 적재적소에서 정확하게 적용할 수 있다.", "성경의 진리를 더 배우기 위해 성경을 읽고 연구한다.", "범죄인과 술이나 마약에 중독된 사람들을 상담할 수 있다.", "가르침이 하나님께로부터 온 것인지 아니면 사탄이나 인간의 지식인지 분별할 수도 있다.", "내가 하나님께 희생을 드렸으므로 하나님은 내 필요를 채우시리라 믿는다.", "이름도 빛도 없이 사람들을 섬기고 돕는 일이 즐겁다.", "사람들은 불행한 사람을 돕기 위하여 나를 찾아온다.", "나의 안락한 환경을 주님과 그리고 타인과 나누기 위해 포기할 수 있다.", "불신자들에게 복음을 잘 증거 하지만 못하는 것을 보면 실망스럽다.", "사람들은 내가 아주 친절하고 호의가 많은 사람이라고 말한다.", "타인은 의심해도 나는 하나님의 특별한 일을 위해 큰 뜻이 내게 있음을 믿는다.", "내가 그룹에 들어가면 다른 사람들은 내가 리더가 되길 기대한다.", "타인을 설득하지 않아도 임무 완수를 위해 그들에게 방향을 제시해 줄 수 있다.", "하나님은 삶의 과정과 환경에서 나를 초자연적 일을 행하는 도구로 쓰신다.", "다른 사람의 병이 낫기를 위하여 기도한다.", "방언으로 메시지를 선포할 때 그 내용이 통역 되었으면 좋겠다고 생각한다.", "다른 사람에게 덕이 되도록 방언을 통변할 수 있다.", "교회 사역을 위하여 물질적으로 많이 헌신했다.", "독신이지만 성적 욕구를 통제하는데 가끔 어려움이 있다.", "내가 하는 중보기도가 분명하게 응답되는 경우가 있다.", "사단에게 눌려 있는 사람을 위해 기도해 주면 사단이 떠나간다.", "나는 앉아서 일하는 것보다 밖에서 활동하는 것이 더 좋다."], "gifts": [{"name": "예언", "desc": "하나님이 행하실 일들을 성경을 통하여 말씀하심", "qs": [1, 26, 51, 76]}, {"name": "목자", "desc": "목사라고 한다. 믿음이 연약한 양을 양육하며 돌보아 줌", "qs": [2, 27, 52, 77]}, {"name": "가르침(교사)", "desc": "교사로서 하나님 말씀을 알기 쉽게 잘 가르쳐 줌", "qs": [3, 28, 53, 78]}, {"name": "지혜", "desc": "하나님의 뜻과 말씀의 뜻을 잘 깨닫고 알아 지혜롭게 행함", "qs": [4, 29, 54, 79]}, {"name": "지식", "desc": "하나님의 말씀을 상황에 맞도록 적용하는 능력", "qs": [5, 30, 55, 80]}, {"name": "권위(권면·위로)", "desc": "권면하고 격려해 주고 위로해 줌", "qs": [6, 31, 56, 81]}, {"name": "영분별", "desc": "하나님의 뜻, 사탄의 역사, 인간의 소리를 구분할 수 있는 능력", "qs": [7, 32, 57, 82]}, {"name": "구제", "desc": "주님을 위해 그리고 가난한 이들을 위해 물질로 헌신함", "qs": [8, 33, 58, 83]}, {"name": "도움", "desc": "도움이 필요한 사람들에게 아낌없이 여러 가지를 도와줌", "qs": [9, 34, 59, 84]}, {"name": "자비(긍휼)", "desc": "타인의 아픔과 고통 혹은 형편을 내 일처럼 여겨줌", "qs": [10, 35, 60, 85]}, {"name": "선교", "desc": "타문화권 곧 외국과 외국인에게 복음을 증거함", "qs": [11, 36, 61, 86]}, {"name": "전도", "desc": "사람들에게 예수님을 증거함", "qs": [12, 37, 62, 87]}, {"name": "손님대접", "desc": "음식과 집 혹은 여러 가지로 손님 대접하는 것을 기쁘게 함", "qs": [13, 38, 63, 88]}, {"name": "믿음", "desc": "하나님과 하나님이 행하시는 일에 대하여 특별한 확신을 가짐", "qs": [14, 39, 64, 89]}, {"name": "지도자(지도력)", "desc": "그룹을 지도하고 인도하는 일에 리더십을 가짐", "qs": [15, 40, 65, 90]}, {"name": "다스림(행정)", "desc": "교회 일을 계획하고 진행하는 일을 잘 감당함", "qs": [16, 41, 66, 91]}, {"name": "기적", "desc": "자연법칙이나 질서를 초월하여 능력을 행함으로 하나님께 영광돌림", "qs": [17, 42, 67, 92]}, {"name": "신유", "desc": "기도함으로 질병을 치유함", "qs": [18, 43, 68, 93]}, {"name": "방언", "desc": "배우지 않은 특별한 언어로 기도함", "qs": [19, 44, 69, 94]}, {"name": "통변", "desc": "방언 기도의 내용을 통역함", "qs": [20, 45, 70, 95]}, {"name": "겸손(수준낮춤)", "desc": "예수님처럼 자신의 안락과 권리를 포기하고 낮아짐", "qs": [21, 46, 71, 96]}, {"name": "독신", "desc": "성적 시험 없이 홀로 사는 것을 즐기며 주를 위하여 일을 함", "qs": [22, 47, 72, 97]}, {"name": "중보기도", "desc": "자신을 위한 기도는 물론 중보기도를 즐겨함", "qs": [23, 48, 73, 98]}, {"name": "축귀", "desc": "귀신 들린 사람들이나 악한 영들의 역사를 담대하게 쫓아냄", "qs": [24, 49, 74, 99]}, {"name": "섬김", "desc": "헌신된 마음으로 필요가 무엇인지 알고 기쁨으로 봉사를 함", "qs": [25, 50, 75, 100]}], "answers": [{"value": 3, "label": "매우 그렇다", "hint": "3점"}, {"value": 2, "label": "대체로 그렇다", "hint": "2점"}, {"value": 1, "label": "가끔 그렇다", "hint": "1점"}, {"value": 0, "label": "전혀 아니다", "hint": "0점"}]};
+    const STORAGE_KEY = 'eunsa-test-answers-v1';
+    let current = 0;
+    let answers = loadAnswers();
+
+    function loadAnswers() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+      catch (e) { return {}; }
+    }
+    function saveAnswers() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); }
+      catch (e) { /* iOS 사파리 사생활 보호 모드 등 저장 불가 — 메모리 상태로 계속 진행 */ }
+      const el = document.getElementById('saveState');
+      el.textContent = '자동 저장됨';
+      setTimeout(() => el.textContent = '답변은 이 기기에 자동 저장됩니다', 1200);
+    }
+    function answeredCount() { return Object.keys(answers).filter(k => answers[k] !== null && answers[k] !== undefined).length; }
+    function firstEmptyIndex() {
+      for (let i=0; i<DATA.questions.length; i++) if (answers[i+1] === undefined) return i;
+      return Math.max(0, DATA.questions.length - 1);
+    }
+    function setCurrent(i) {
+      current = Math.max(0, Math.min(DATA.questions.length - 1, i));
+      render();
+      document.querySelector('.main-card').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    function selectAnswer(value) {
+      answers[current+1] = value;
+      saveAnswers();
+      if (current < DATA.questions.length - 1) current++;
+      render();
+    }
+    function scores() {
+      return DATA.gifts.map(g => {
+        const score = g.qs.reduce((sum, q) => sum + Number(answers[q] != null ? answers[q] : 0), 0);
+        const missing = g.qs.filter(q => answers[q] === undefined).length;
+        return {...g, score, missing};
+      }).sort((a,b) => b.score - a.score || a.name.localeCompare(b.name, 'ko'));
+    }
+    function topScores(all) {
+      const out = [];
+      const used = new Set();
+      for (const item of all) {
+        if (!used.has(item.score)) { used.add(item.score); out.push(item); }
+        else if (out.length < 3) { out.push(item); }
+        if (out.length >= 3) break;
+      }
+      return out;
+    }
+    function render() {
+      const count = answeredCount();
+      const percent = Math.round(count / DATA.questions.length * 100);
+      document.getElementById('progressText').textContent = `${count} / ${DATA.questions.length} 완료`;
+      document.getElementById('remainText').textContent = `${DATA.questions.length - count}문항 남음`;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+      document.getElementById('questionNumber').textContent = `${current+1}번`;
+      document.getElementById('questionText').textContent = DATA.questions[current];
+      document.getElementById('prevBtn').disabled = current === 0;
+      document.getElementById('nextBtn').disabled = current === DATA.questions.length - 1;
+
+      const currentAnswer = answers[current+1];
+      const answerBox = document.getElementById('answers');
+      answerBox.innerHTML = '';
+      DATA.answers.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'answer' + (currentAnswer === opt.value ? ' selected' : '');
+        btn.innerHTML = `<strong>${opt.label}</strong><span>${opt.hint}</span>`;
+        btn.addEventListener('click', () => selectAnswer(opt.value));
+        answerBox.appendChild(btn);
+      });
+
+      const chips = document.getElementById('chips');
+      chips.innerHTML = '';
+      DATA.questions.forEach((_, i) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip' + (answers[i+1] !== undefined ? ' done' : '') + (i === current ? ' current' : '');
+        chip.textContent = i + 1;
+        chip.title = `${i+1}번 문항으로 이동`;
+        chip.addEventListener('click', () => setCurrent(i));
+        chips.appendChild(chip);
+      });
+      renderResults(false);
+    }
+    function renderResults(makeVisible=true) {
+      const all = scores();
+      const count = answeredCount();
+      const card = document.getElementById('resultCard');
+      if (makeVisible) card.classList.add('visible');
+      document.getElementById('resultNotice').innerHTML = count < DATA.questions.length
+        ? `<div class="notice">아직 ${DATA.questions.length - count}문항이 남았습니다. 미응답 문항은 0점으로 임시 계산했습니다.</div>`
+        : `<div class="notice" style="background:#ecfdf3;border-color:#abefc6;color:#05603a">모든 문항을 완료했습니다. 각 은사는 12점 만점입니다.</div>`;
+      const topList = document.getElementById('topList');
+      topList.innerHTML = '';
+      topScores(all).forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'top-item';
+        div.innerHTML = `<div class="top-title"><span>${idx+1}. ${item.name}</span><span>${item.score} / 12</span></div><p>${item.desc}</p><p class="mini">문항: ${item.qs.join(', ')}</p>`;
+        topList.appendChild(div);
+      });
+      const bars = document.getElementById('bars');
+      bars.innerHTML = '';
+      all.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `<div class="bar-name" title="${item.name}">${item.name}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(item.score/12*100)}%"></div></div><div class="bar-score">${item.score}</div>`;
+        bars.appendChild(row);
+      });
+      renderScoreTable(all);
+      renderDefinitions();
+    }
+    function renderScoreTable() {
+      const table = document.getElementById('scoreTable');
+      const rows = DATA.gifts.map(g => `<tr><td><strong>${g.name}</strong></td><td>${g.qs.join(', ')}</td><td>${g.qs.map(q => answers[q] != null ? answers[q] : '-').join(' + ')}</td><td><strong>${g.qs.reduce((s,q)=>s+Number(answers[q] != null ? answers[q] : 0),0)}</strong></td></tr>`).join('');
+      table.innerHTML = `<thead><tr><th>은사</th><th>문항 번호</th><th>내 답</th><th>합계</th></tr></thead><tbody>${rows}</tbody>`;
+    }
+    function renderDefinitions() {
+      const box = document.getElementById('definitions');
+      box.innerHTML = DATA.gifts.map(g => `<details><summary>${g.name}</summary><p class="mini">${g.desc}</p></details>`).join('');
+    }
+    function resultText() {
+      const all = scores();
+      const lines = [];
+      lines.push('은사 테스트 결과');
+      lines.push(`완료: ${answeredCount()} / ${DATA.questions.length}문항`);
+      lines.push('');
+      lines.push('[상위 은사]');
+      topScores(all).forEach((item, idx) => lines.push(`${idx+1}. ${item.name} - ${item.score}/12점: ${item.desc}`));
+      lines.push('');
+      lines.push('[전체 점수]');
+      all.forEach(item => lines.push(`${item.name}: ${item.score}/12점 (문항 ${item.qs.join(', ')})`));
+      return lines.join('\\n');
+    }
+    async function copyResults() {
+      renderResults(true);
+      const text = resultText();
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('결과를 클립보드에 복사했습니다.');
+      } catch (e) {
+        const t = document.createElement('textarea');
+        t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+        alert('결과를 복사했습니다.');
+      }
+    }
+    function resetAll() {
+      if (!confirm('모든 답변을 지울까요?')) return;
+      answers = {};
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      current = 0;
+      document.getElementById('resultCard').classList.remove('visible');
+      render();
+    }
+    document.getElementById('prevBtn').addEventListener('click', () => setCurrent(current-1));
+    document.getElementById('nextBtn').addEventListener('click', () => setCurrent(current+1));
+    document.getElementById('firstEmptyBtn').addEventListener('click', () => setCurrent(firstEmptyIndex()));
+    document.getElementById('showResultBtn').addEventListener('click', () => { renderResults(true); document.getElementById('resultCard').scrollIntoView({behavior:'smooth'}); });
+    document.getElementById('copyBtn').addEventListener('click', copyResults);
+    document.getElementById('copyBtn2').addEventListener('click', copyResults);
+    document.getElementById('printBtn').addEventListener('click', () => { renderResults(true); setTimeout(() => window.print(), 100); });
+    document.getElementById('printBtn2').addEventListener('click', () => { renderResults(true); setTimeout(() => window.print(), 100); });
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+    window.addEventListener('keydown', (e) => {
+      if (e.target && ['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+      if (['0','1','2','3'].includes(e.key)) selectAnswer(Number(e.key));
+      if (e.key === 'ArrowLeft') setCurrent(current-1);
+      if (e.key === 'ArrowRight') setCurrent(current+1);
+    });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+    current = firstEmptyIndex();
+    render();
+  </script>
+</body>
+</html>
